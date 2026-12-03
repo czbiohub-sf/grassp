@@ -295,10 +295,9 @@ def mr_score(
                 assume_centered=assume_centered,
             )
             mcd.fit(diff)
-            if assume_centered:
-                distances = mcd.mahalanobis(diff)
-            else:
-                distances = mcd.mahalanobis(diff - mcd.location_)
+            # mahalanobis() centers on mcd.location_ itself (zero when assume_centered),
+            # so the profiles are passed as they are.
+            distances = mcd.mahalanobis(diff)
 
             # Convert to p-values using chi-square distribution (degrees of freedom = number of fractions)
             df = control_mask.sum()
