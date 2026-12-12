@@ -1533,6 +1533,25 @@ class TestIntegrationFunctions:
         with pytest.raises(ValueError, match="same fractions"):
             integration.mr_score(renamed, "condition", "replicate", fraction_key="fraction")
 
+    def test_mr_score_not_centered_is_shift_invariant(self):
+        """With assume_centered=False the MCD location is estimated, so adding the same
+        offset to every difference profile must not change the M scores.
+        MinCovDet.mahalanobis already subtracts location_, so subtracting it again
+        before the call centered the profiles twice."""
+        adata = make_mr_score_data(n_proteins=200, n_fractions=4)
+        shifted = adata.copy()
+        offset = np.array([2.0, -1.0, 0.5, 1.5])
+        for rep in ["R1", "R2", "R3"]:
+            ctrl = (shifted.var["condition"] == "control") & (shifted.var["replicate"] == rep)
+            shifted.X[:, ctrl.to_numpy()] += offset
+
+        kw = dict(assume_centered=False, n_iterations=3)
+        integration.mr_score(adata, "condition", "replicate", **kw)
+        integration.mr_score(shifted, "condition", "replicate", **kw)
+        np.testing.assert_allclose(
+            shifted.obs["mr_scores_M"], adata.obs["mr_scores_M"], rtol=1e-6, atol=1e-8
+        )
+
     def test_mr_score_custom_params(self):
         """Test M/R score with custom parameters."""
         adata = make_mr_score_data(n_proteins=100, n_fractions=5)
