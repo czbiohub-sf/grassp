@@ -25,6 +25,8 @@ jobs:
       # The r-lib actions and pak query the GitHub API; a token avoids the unauthenticated
       # rate limit.
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      # Pinned for the same reason as in CI-R.yaml; see the comment there. Keep the two in step.
+      R_BIOC_VERSION: "3.24"
     steps:
     - uses: actions/checkout@v7
       with:

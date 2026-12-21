@@ -38,6 +38,17 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # The Bioconductor release pak resolves packages from. Without this, pak takes the version R
+  # itself associates with R 4.6, which is 3.23 -- the previous release, frozen since 3.24 came
+  # out. Frozen means it stops building when CRAN moves on: BiocParallel 1.46.0 (3.23) does not
+  # compile against BH 1.93, and the fix is only in 1.48.1 (3.24).
+  #
+  # R and pak both read this variable. A Bioconductor release is tied to one R version, so this
+  # has to be bumped (or dropped) when `r-version: release` moves to R 4.7. docs.yml sets the
+  # same value.
+  R_BIOC_VERSION: "3.24"
+
 jobs:
   check:
     name: R CMD check (R ${{ matrix.config.r }})
@@ -47,7 +58,8 @@ jobs:
       matrix:
         config:
           # grasspio Depends R (>= 4.5) and anndataR requires R >= 4.5, so there is no older
-          # version worth testing. Bioconductor 3.23 (the current release) pairs with R 4.6.0.
+          # version worth testing. R 4.6 pairs with Bioconductor 3.23 and 3.24; R_BIOC_VERSION
+          # above selects 3.24, the current release.
           - { r: 'release' }
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
